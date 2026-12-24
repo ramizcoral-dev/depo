@@ -288,7 +288,12 @@ setInterval(function(){if(V&&kuyruk().some(function(x){return!x.sorun;}))kuyrukG
 document.addEventListener('visibilitychange',function(){if(document.hidden||!V)return;if(bayat()){yeniForm();if(SEKME==='gir')serit();}kuyrukGonder();});
 
 /* ---------- stok ---------- */
-function stokCiz(){$('ana').innerHTML='<div class="kart"><input id="sa" aria-label="Ürün ara" placeholder="Ürün ara, örneğin: rhythm 1" autocomplete="off" autocorrect="off" spellcheck="false" value="'+esc(ARA.stok)+'"><div id="sl"></div></div>';stokListe();}
+function stokCiz(){$('ana').innerHTML='<div class="kart">'+(V.ben.rol==='Yönetici'?'<button class="btn ikinci tam" id="ak" style="margin-bottom:10px">Stok aktar (Excel)</button><div id="am"></div>':'')+'<input id="sa" aria-label="Ürün ara" placeholder="Ürün ara, örneğin: rhythm 1" autocomplete="off" autocorrect="off" spellcheck="false" value="'+esc(ARA.stok)+'"><div id="sl"></div></div>';if($('ak'))$('ak').onclick=stokAktar;stokListe();}
+async function stokAktar(){
+  var c=await cagir('stokAktar',[]);if(!c||c.oturumYok||!$('am'))return;
+  $('am').innerHTML=c.ok?'<div class="tamam" role="status"><b>✓ Drive’a yazıldı</b><div class="sl" style="overflow-wrap:anywhere">DEPO DEFTERİ klasörü: '+esc(c.dosya)+' · '+c.adet+' ürün</div>'+(/^https:\/\/(drive|docs)\.google\.com\//.test(c.adres)?'<a class="btn kucuk" style="display:inline-block;margin-top:8px;text-decoration:none" target="_blank" rel="noopener" href="'+esc(c.adres)+'">Dosyayı aç</a>':'')+'</div>'
+    :'<div class="hata">'+esc(c.kopuk?'Aktarılamadı: '+c.mesaj+' Drive klasörüne bakın; dosya yoksa yeniden deneyin.':c.mesaj)+'</div>';
+}
 function stokListe(){
   var q=norm(ARA.stok).split(/\s+/).filter(Boolean),l=V.urunler.filter(function(u){var n=norm(u.a+' '+u.g+' '+u.a.replace(/,000/g,''));return q.length?q.every(function(w){return n.indexOf(w)>=0;})&&(u.i||u.o||u.f):(u.o||u.f);});
   $('sl').innerHTML='<p class="sl">'+l.length+' ürün'+(q.length?'':' (stoğu olanlar)')+'</p>'+l.map(function(u){var t=u.o+u.f;return'<button class="sat" data-u="'+esc(u.k)+'"><div>'+adHtml(u.a)+'<div class="sl">OVA '+bin(u.o)+' · FET '+bin(u.f)+'</div></div><div class="sag"><div class="b'+(t<0?' kz':'')+'">'+bin(t)+'</div><div class="sl">'+koliMetin(t,u.n)+'</div></div></button>';}).join('');
