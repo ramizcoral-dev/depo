@@ -35,7 +35,7 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;min-width:0}
 .btn{border:0;border-radius:10px;min-height:48px;padding:12px 16px;font:inherit;background:var(--ana);color:#fff;font-weight:600}
 .btn.tam{width:100%}.btn.ikinci{background:#e4eae6;color:var(--yazi)}.btn.kirmizi{background:var(--k)}.btn.kucuk{min-height:40px;padding:7px 12px;font-size:14px}
 .sec-kutu{width:100%;text-align:left;font:inherit;min-height:48px;padding:11px;border:1px solid #aebbb3;border-radius:10px;background:#fff;color:inherit;overflow-wrap:anywhere}
-.sl{color:var(--soluk);font-size:14px}.b{font-weight:600}.sag{text-align:right}.kz{color:var(--k)}
+.sat.yok{opacity:.55;cursor:default}.sl{color:var(--soluk);font-size:14px}.b{font-weight:600}.sag{text-align:right}.kz{color:var(--k)}
 .no{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;overflow-wrap:anywhere}
 .sat{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--cizgi)}.sat:last-child{border-bottom:0}
 .sat>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -147,7 +147,7 @@ function secim(baslik,liste,sec){
   $('katman').innerHTML='<div class="perde" role="dialog" aria-modal="true"><div class="pencere dolu"><div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">'+araKutu('ar',baslik)+'<button class="btn ikinci" id="kp">Kapat</button></div><div class="liste" id="ls"></div></div></div>';
   liste.forEach(function(x){x.nn=norm(x.a+' '+(x.ara||''));});
   function g(){var q=norm($('ar').value).split(/\s+/).filter(Boolean),l=liste.filter(function(x){return q.every(function(w){return x.nn.indexOf(w)>=0;});});
-    $('ls').innerHTML=l.slice(0,60).map(function(x){return'<button class="sat" data-k="'+esc(x.k)+'"><div>'+adHtml(x.a)+(x.sb?' <span class="amb">'+esc(x.sb)+'</span>':'')+(x.alt?'<div class="sl">'+esc(x.alt)+'</div>':'')+'</div></button>';}).join('')+(l.length>60?'<p class="sl">'+(l.length-60)+' sonuç daha var; yazarak daraltın.</p>':'')+(l.length?'':'<p class="sl">Bulunamadı.</p>');}
+    $('ls').innerHTML=l.slice(0,60).map(function(x){return'<button class="sat'+(x.yok?' yok" disabled':'"')+' data-k="'+esc(x.k)+'"><div>'+adHtml(x.a)+(x.sb?' <span class="amb">'+esc(x.sb)+'</span>':'')+(x.alt?'<div class="sl">'+esc(x.alt)+'</div>':'')+'</div></button>';}).join('')+(l.length>60?'<p class="sl">'+(l.length-60)+' sonuç daha var; yazarak daraltın.</p>':'')+(l.length?'':'<p class="sl">Bulunamadı.</p>');}
   $('ar').oninput=g;$('kp').onclick=kapat;$('ls').onclick=function(e){var b=e.target.closest('[data-k]');if(b){kapat();sec(b.dataset.k);}};g();$('ar').focus();
 }
 
@@ -193,7 +193,7 @@ function girCiz(hata){
   h+='<div class="ikili">'+(!sr?'<div style="flex:0 0 34%"><input id="ok" aria-label="İlk 3 karakter" placeholder="ANT" maxlength="3" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" value="'+esc(F.onek)+'"></div>':'')
     +'<div><input id="si" aria-label="Evrak numarasının sonu" placeholder="Son rakamlar, örneğin 418" inputmode="'+(sr?'numeric':'text')+'" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="24" value="'+esc(F.sira)+'"></div></div><div class="no" id="bo" style="min-height:22px;margin-top:5px"></div></div>';
   h+='<div class="kart"><div class="b">Ürünler'+(F.satirlar.length?' ('+F.satirlar.length+')':'')+'</div>'+F.satirlar.map(function(s,i){var u=urun(s.kod),m=miktar(s),d=t==='DSF'?'':(s.depo||F.depo),st=u?(( (t==='DSF'?F.depo:d)==='OVA')?u.o:u.f):0,cik=t==='SATIS'||t==='TIADE'||t==='DSF';
-      return'<button type="button" class="sat" data-i="'+i+'"><div>'+(u?adHtml(u.a):'Ürün listede yok')+'<div class="sl">'+(u&&u.n>1?koliMetin(m,u.n):'adet')+(d&&d!==F.depo?' · <b>'+d+'</b>':'')+'</div>'+(u&&!u.i?'<div class="sl kz">Defterde izlenmeyen ürün</div>':'')+(cik&&!F.id&&m>st?'<div class="sl kz">Stok '+bin(st)+', yetmiyor</div>':'')+'</div><div class="b">'+bin(m)+'</div></button>';}).join('')
+      return'<button type="button" class="sat" data-i="'+i+'"><div>'+(u?adHtml(u.a):'Ürün listede yok')+'<div class="sl">'+(u&&u.n>1?koliMetin(m,u.n):'adet')+(d&&d!==F.depo?' · <b>'+d+'</b>':'')+'</div>'+(u&&!u.i?'<div class="sl kz">İzlenmiyor, deftere yazılmaz. Dokunup çıkarın.</div>':'')+(cik&&!F.id&&m>st?'<div class="sl kz">Stok '+bin(st)+', yetmiyor</div>':'')+'</div><div class="b">'+bin(m)+'</div></button>';}).join('')
     +'<button class="btn ikinci tam" id="ue" style="margin-top:10px">+ Ürün ekle</button></div>';
   h+='<div class="kart"><label for="no" style="margin-top:0">Not (isteğe bağlı)</label><input id="no" maxlength="100" value="'+esc(F.notu)+'" autocomplete="off"></div>';
   h+=(hata?'<div class="hata" id="ht" role="alert">'+esc(hata)+'</div>':'')+'<button class="btn tam" id="kay">'+(F.id?'Düzeltmeyi kaydet':'Kaydet')+'</button>'+(F.satirlar.length||F.sira||F.cari_kod!==varsayilanCari(t)?'<button class="btn ikinci tam" id="tem" style="margin-top:10px">Formu temizle</button>':'');
@@ -227,12 +227,12 @@ function cariSec(){var t=CARI[F.islem];secim(t==='T'?'Tedarikçi ara':'Müşteri
   var p=k.indexOf('|'),es=F.cari_kod;F.cari_kod=k.slice(0,p);F.sube=k.slice(p+1);
   if(!ONEK[F.islem]){var o=V.onek[F.cari_kod],s=seriler(F);if(es&&es!==F.cari_kod)F.onek='';if(s){if(s.indexOf(F.onek)<0)F.onek='';}else if(!F.onek&&o)F.onek=o[0];}
   taslakYaz();girCiz();});}
-function urunListe(){return V.urunler.map(function(u){return{k:u.k,a:u.a,ara:u.g+' '+u.a.replace(/,000/g,''),alt:(u.i?'OVA '+bin(u.o)+' · FET '+bin(u.f):'Defterde izlenmiyor')+(u.n>1?' · koli '+u.n:'')};});}
+function urunListe(){return V.urunler.map(function(u){return{k:u.k,a:u.a,ara:u.g+' '+u.a.replace(/,000/g,''),alt:(u.i?'OVA '+bin(u.o)+' · FET '+bin(u.f):'İZLENMİYOR, DEFTERE YAZILMAZ')+(u.i&&u.n>1?' · koli '+u.n:''),yok:!u.i};});}
 function urunSec(){secim('Ürün ara, örneğin: rhythm 1',urunListe(),function(k){miktarPen(-1,k);});}
 function miktarPen(i,kod){
   var s=i>=0?F.satirlar[i]:{kod:kod,koli:'',adet:''},u=urun(s.kod),dp=s.depo||F.depo,kv=u&&u.n>1;
   if(!u){F.satirlar.splice(i,1);taslakYaz();girCiz();return;}
-  $('katman').innerHTML='<div class="perde" role="dialog" aria-modal="true"><div class="pencere"><h3>'+adHtml(u.a)+'</h3>'+(u.i?'<div class="sl">Stok: OVA '+bin(u.o)+' · FET '+bin(u.f)+'</div>':'<div class="uyar">Bu ürün defterde izlenmiyor.</div>')
+  $('katman').innerHTML='<div class="perde" role="dialog" aria-modal="true"><div class="pencere"><h3>'+adHtml(u.a)+'</h3>'+(u.i?'<div class="sl">Stok: OVA '+bin(u.o)+' · FET '+bin(u.f)+'</div>':'<div class="uyar">Bu ürün defterde izlenmiyor, deftere yazılmaz. Evraktan çıkarın.</div>')
     +'<div class="ikili">'+(kv?'<div><label for="mk">Koli ('+u.n+' adetlik)</label><input id="mk" class="iri" inputmode="numeric" maxlength="6" autocomplete="off" value="'+esc(s.koli||'')+'"></div>':'')+'<div><label for="ma">'+(kv?'Tek adet':'Adet')+'</label><input id="ma" class="iri" inputmode="numeric" maxlength="7" autocomplete="off" value="'+esc(s.adet||'')+'"></div></div>'
     +'<div class="iri" id="mt" aria-live="polite" style="margin:12px 0 4px"></div><div id="mh"></div>'
     +(F.islem!=='DSF'?'<span class="et">Depo</span>'+dugmeler('md',[['OVA','OVA'],['FET','FET']],dp):'')
@@ -255,7 +255,8 @@ function formHata(){
   if(CARI[F.islem]&&!F.cari_kod)return CARI[F.islem]==='T'?'Tedarikçi seçin.':'Müşteri seçin.';
   var sc=cari(F.cari_kod),sr=seriler(F);if(sc&&sc.s&&!F.sube)return'Bayinin şubesini seçin.';
   if(sr){var tm=belgeHarf(F.sira);if(sr.indexOf(tm.length===16?tm.slice(0,3):F.islem==='DSF'?'DSF':F.onek)<0)return'Evrakın serisini seçin: '+sr.join(', ')+'.';}
-  var b=belgeOniz();if(!b||b==='!')return'Evrak numarasını kontrol edin.';if(!F.satirlar.length)return'En az bir ürün ekleyin.';return'';
+  var b=belgeOniz();if(!b||b==='!')return'Evrak numarasını kontrol edin.';if(!F.satirlar.length)return'En az bir ürün ekleyin.';
+  var iz=F.satirlar.map(function(s){return urun(s.kod);}).filter(function(u){return u&&!u.i;});if(iz.length)return'Defterde izlenmiyor, yazılmaz: '+iz.map(function(u){return u.a;}).join(', ')+'. Ürüne dokunup çıkarın.';return'';
 }
 function gonderilecek(f){return{istemci_id:f.istemci_id,id:f.id,islem:f.islem,onek:f.onek,sira:f.sira,tarih:f.tarih,depo:f.depo,cari_kod:f.cari_kod,sube:f.sube||'',notu:f.notu,zorla:!!f.zorla,satirlar:f.satirlar};}
 async function kaydet(){
